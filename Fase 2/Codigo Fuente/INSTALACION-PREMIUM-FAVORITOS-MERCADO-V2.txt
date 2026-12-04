@@ -1,0 +1,79 @@
+GOVMARKET ANALYTICS - AJUSTE PREMIUM, FAVORITOS Y PROVEEDORES - V2
+===================================================================
+
+CORRECCIONES INCLUIDAS
+- Una cuenta Premium guarda y elimina oportunidades usando la API real de
+  favoritos; ya no abre nuevamente la ventana de pago.
+- El botón muestra una estrella llena cuando la oportunidad está guardada.
+- Se informa visualmente si la operación fue correcta o si ocurrió un error.
+- "Postular a esta oportunidad" abre la ficha exacta de la licitación en el
+  sitio oficial de Mercado Público.
+- La esquina superior derecha muestra una insignia con estrella para las
+  cuentas con Premium vigente.
+- "Proveedores destacados" utiliza la fecha real de adjudicación y no la fecha
+  de publicación de la licitación.
+- Cuando el período seleccionado no tiene adjudicaciones, el ranking utiliza
+  automáticamente los últimos 12 meses disponibles y lo informa claramente.
+- Si todavía no hay proveedores identificados, se muestra un estado explicativo
+  en lugar de una tabla vacía.
+
+INSTALACION DESDE CMD
+1. Detenga la API y la web.
+2. Abra el proyecto:
+
+   cd /d "%USERPROFILE%\GovMarket-Analytics"
+
+3. Extraiga este archivo sobre el proyecto:
+
+   tar -xf "%USERPROFILE%\Downloads\GovMarket-premium-favoritos-mercado-v2.zip" -C .
+
+4. Instale las dependencias y ejecute las migraciones pendientes:
+
+   npm install
+   npm run migration:run --workspace=apps/api
+   npm run migration:show --workspace=apps/api
+
+5. Ejecute las comprobaciones:
+
+   npm test --workspace=apps/api
+   npm run test:e2e --workspace=apps/api -- pagos-transbank.e2e-spec.ts
+   npm run test:e2e --workspace=apps/api -- favoritos.e2e-spec.ts
+   npm run test:e2e --workspace=apps/api -- oportunidades.e2e-spec.ts
+   npm run lint --workspace=apps/api
+   npm run build --workspace=apps/api
+   npm run build --workspace=apps/web
+
+6. Inicie API y web en dos consolas diferentes:
+
+   npm run start:dev --workspace=apps/api
+
+   cd /d "%USERPROFILE%\GovMarket-Analytics"
+   npm run dev --workspace=apps/web
+
+PRUEBA FUNCIONAL
+1. Ingrese con la cuenta que ya tiene Premium vigente.
+2. Confirme que aparece la insignia "★ PREMIUM" junto al nombre.
+3. Abra una oportunidad y presione "Guardar".
+4. Debe aparecer "Oportunidad guardada correctamente" y la estrella debe
+   quedar marcada.
+5. Presione nuevamente la estrella para quitarla.
+6. Presione "Postular a esta oportunidad". Debe abrirse la ficha exacta en
+   Mercado Público y el código debe coincidir con el mostrado en GovMarket.
+7. Abra Análisis de mercado y revise "Proveedores destacados".
+
+POBLAR MAS RESULTADOS DE PROVEEDORES
+El ranking se obtiene desde licitacion_adjudicaciones. Su cobertura aumentará
+al continuar procesando los resultados mensuales en bloques controlados:
+
+   npm run licitaciones:sincronizar-mes --workspace=apps/api -- 2026-10 250
+
+Repita el bloque solamente después de revisar que no existan errores ni señales
+de limitación excesiva de Mercado Público. El proceso conserva checkpoints y
+continúa desde los registros pendientes.
+
+IMPORTANTE
+- No se inventan proveedores ni montos: todos provienen de adjudicaciones
+  almacenadas desde la API de Mercado Público.
+- Las cifras indican su cobertura para evitar presentar información parcial
+  como si representara todo el mercado.
+- No haga commit hasta comprobar visualmente estas cuatro correcciones.
